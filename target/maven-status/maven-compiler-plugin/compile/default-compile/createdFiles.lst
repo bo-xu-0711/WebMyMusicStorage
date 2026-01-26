@@ -1,0 +1,5 @@
+com\example\mymusicweb\MyMusicWebApplication.class
+com\example\mymusicweb\service\MusicService.class
+com\example\mymusicweb\config\SecurityConfig.class
+com\example\mymusicweb\controller\MusicController.class
+com\example\mymusicweb\service\GoogleDriveService.class
