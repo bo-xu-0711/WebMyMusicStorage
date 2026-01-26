@@ -4,8 +4,8 @@ spring:
       client:
         registration:
           google:
-            client-id: 563619077589-nll12nm8b8bl93454426r6nu5mvgut3d.apps.googleusercontent.com
-            client-secret: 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
+            client-id: ${GOOGLE_CLIENT_ID:563619077589-nll12nm8b8bl93454426r6nu5mvgut3d.apps.googleusercontent.com}
+            client-secret: ${GOOGLE_CLIENT_SECRET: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}
             scope:
               - openid
               - profile

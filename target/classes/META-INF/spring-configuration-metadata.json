@@ -1,0 +1,17 @@
+{
+  "groups": [
+    {
+      "name": "app",
+      "type": "com.example.mymusicweb.config.AppProperties",
+      "sourceType": "com.example.mymusicweb.config.AppProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "app.temp-download-dir",
+      "type": "java.lang.String",
+      "sourceType": "com.example.mymusicweb.config.AppProperties"
+    }
+  ],
+  "hints": []
+}

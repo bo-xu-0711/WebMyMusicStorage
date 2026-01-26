@@ -1,0 +1,82 @@
+2026-01-26 22:40:38 [main] INFO  c.e.mymusicweb.MyMusicWebApplication - Starting MyMusicWebApplication using Java 23.0.1 with PID 424 (C:\Users\Bob\Desktop\WebMyMusicStorage\target\classes started by Bob in C:\Users\Bob\Desktop\WebMyMusicStorage)
+2026-01-26 22:40:38 [main] INFO  c.e.mymusicweb.MyMusicWebApplication - The following 1 profile is active: "local"
+2026-01-26 22:40:38 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port 8080 (http)
+2026-01-26 22:40:38 [main] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-01-26 22:40:38 [main] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.34]
+2026-01-26 22:40:38 [main] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2026-01-26 22:40:38 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 405 ms
+2026-01-26 22:40:38 [main] INFO  o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name userDetailsService
+2026-01-26 22:40:38 [main] INFO  o.s.b.a.w.s.WelcomePageHandlerMapping - Adding welcome page template: index
+2026-01-26 22:40:38 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat started on port 8080 (http) with context path '/'
+2026-01-26 22:40:38 [main] INFO  c.e.mymusicweb.MyMusicWebApplication - Started MyMusicWebApplication in 1.016 seconds (process running for 1.192)
+2026-01-26 22:40:45 [http-nio-0.0.0.0-8080-exec-1] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-01-26 22:40:45 [http-nio-0.0.0.0-8080-exec-1] INFO  o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2026-01-26 22:40:45 [http-nio-0.0.0.0-8080-exec-1] INFO  o.s.web.servlet.DispatcherServlet - Completed initialization in 0 ms
+2026-01-26 22:43:23 [main] INFO  c.e.mymusicweb.MyMusicWebApplication - Starting MyMusicWebApplication using Java 23.0.1 with PID 19496 (C:\Users\Bob\Desktop\WebMyMusicStorage\target\classes started by Bob in C:\Users\Bob\Desktop\WebMyMusicStorage)
+2026-01-26 22:43:23 [main] INFO  c.e.mymusicweb.MyMusicWebApplication - No active profile set, falling back to 1 default profile: "default"
+2026-01-26 22:43:24 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port 8080 (http)
+2026-01-26 22:43:24 [main] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-01-26 22:43:24 [main] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.34]
+2026-01-26 22:43:24 [main] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2026-01-26 22:43:24 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 551 ms
+2026-01-26 22:43:24 [main] INFO  o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name userDetailsService
+2026-01-26 22:43:24 [main] INFO  o.s.b.a.w.s.WelcomePageHandlerMapping - Adding welcome page template: index
+2026-01-26 22:43:24 [main] WARN  o.s.b.w.s.c.AnnotationConfigServletWebServerApplicationContext - Exception encountered during context initialization - cancelling refresh attempt: org.springframework.context.ApplicationContextException: Failed to start bean 'webServerStartStop'
+2026-01-26 22:43:24 [main] INFO  o.s.b.a.l.ConditionEvaluationReportLogger - 
+
+Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
+2026-01-26 22:43:24 [main] ERROR o.s.b.d.LoggingFailureAnalysisReporter - 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Web server failed to start. Port 8080 was already in use.
+
+Action:
+
+Identify and stop the process that's listening on port 8080 or configure this application to listen on another port.
+
+2026-01-26 22:44:18 [main] INFO  c.e.mymusicweb.MyMusicWebApplication - Starting MyMusicWebApplication using Java 23.0.1 with PID 14164 (C:\Users\Bob\Desktop\WebMyMusicStorage\target\classes started by Bob in C:\Users\Bob\Desktop\WebMyMusicStorage)
+2026-01-26 22:44:18 [main] INFO  c.e.mymusicweb.MyMusicWebApplication - The following 1 profile is active: "local"
+2026-01-26 22:44:18 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port 8080 (http)
+2026-01-26 22:44:18 [main] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-01-26 22:44:18 [main] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.34]
+2026-01-26 22:44:18 [main] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2026-01-26 22:44:18 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 401 ms
+2026-01-26 22:44:18 [main] INFO  o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name userDetailsService
+2026-01-26 22:44:18 [main] INFO  o.s.b.a.w.s.WelcomePageHandlerMapping - Adding welcome page template: index
+2026-01-26 22:44:19 [main] WARN  o.s.b.w.s.c.AnnotationConfigServletWebServerApplicationContext - Exception encountered during context initialization - cancelling refresh attempt: org.springframework.context.ApplicationContextException: Failed to start bean 'webServerStartStop'
+2026-01-26 22:44:19 [main] INFO  o.s.b.a.l.ConditionEvaluationReportLogger - 
+
+Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
+2026-01-26 22:44:19 [main] ERROR o.s.b.d.LoggingFailureAnalysisReporter - 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Web server failed to start. Port 8080 was already in use.
+
+Action:
+
+Identify and stop the process that's listening on port 8080 or configure this application to listen on another port.
+
+2026-01-26 22:45:10 [main] INFO  c.e.mymusicweb.MyMusicWebApplication - Starting MyMusicWebApplication using Java 23.0.1 with PID 2636 (C:\Users\Bob\Desktop\WebMyMusicStorage\target\classes started by Bob in C:\Users\Bob\Desktop\WebMyMusicStorage)
+2026-01-26 22:45:10 [main] INFO  c.e.mymusicweb.MyMusicWebApplication - The following 1 profile is active: "local"
+2026-01-26 22:45:10 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat initialized with port 8080 (http)
+2026-01-26 22:45:10 [main] INFO  o.a.catalina.core.StandardService - Starting service [Tomcat]
+2026-01-26 22:45:10 [main] INFO  o.a.catalina.core.StandardEngine - Starting Servlet engine: [Apache Tomcat/10.1.34]
+2026-01-26 22:45:10 [main] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring embedded WebApplicationContext
+2026-01-26 22:45:10 [main] INFO  o.s.b.w.s.c.ServletWebServerApplicationContext - Root WebApplicationContext: initialization completed in 396 ms
+2026-01-26 22:45:11 [main] INFO  o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer - Global AuthenticationManager configured with UserDetailsService bean with name userDetailsService
+2026-01-26 22:45:11 [main] INFO  o.s.b.a.w.s.WelcomePageHandlerMapping - Adding welcome page template: index
+2026-01-26 22:45:11 [main] INFO  o.s.b.w.e.tomcat.TomcatWebServer - Tomcat started on port 8080 (http) with context path '/'
+2026-01-26 22:45:11 [main] INFO  c.e.mymusicweb.MyMusicWebApplication - Started MyMusicWebApplication in 0.972 seconds (process running for 1.135)
+2026-01-26 22:45:17 [http-nio-0.0.0.0-8080-exec-1] INFO  o.a.c.c.C.[Tomcat].[localhost].[/] - Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-01-26 22:45:17 [http-nio-0.0.0.0-8080-exec-1] INFO  o.s.web.servlet.DispatcherServlet - Initializing Servlet 'dispatcherServlet'
+2026-01-26 22:45:17 [http-nio-0.0.0.0-8080-exec-1] INFO  o.s.web.servlet.DispatcherServlet - Completed initialization in 0 ms

@@ -1,5 +1,11 @@
+C:\Users\Bob\Desktop\WebMyMusicStorage\src\main\java\com\example\mymusicweb\config\AppProperties.java
+C:\Users\Bob\Desktop\WebMyMusicStorage\src\main\java\com\example\mymusicweb\config\AppSecurityConfig.java
 C:\Users\Bob\Desktop\WebMyMusicStorage\src\main\java\com\example\mymusicweb\config\SecurityConfig.java
+C:\Users\Bob\Desktop\WebMyMusicStorage\src\main\java\com\example\mymusicweb\controller\HealthController.java
 C:\Users\Bob\Desktop\WebMyMusicStorage\src\main\java\com\example\mymusicweb\controller\MusicController.java
 C:\Users\Bob\Desktop\WebMyMusicStorage\src\main\java\com\example\mymusicweb\MyMusicWebApplication.java
+C:\Users\Bob\Desktop\WebMyMusicStorage\src\main\java\com\example\mymusicweb\service\CacheService.java
 C:\Users\Bob\Desktop\WebMyMusicStorage\src\main\java\com\example\mymusicweb\service\GoogleDriveService.java
 C:\Users\Bob\Desktop\WebMyMusicStorage\src\main\java\com\example\mymusicweb\service\MusicService.java
+C:\Users\Bob\Desktop\WebMyMusicStorage\src\main\java\com\example\mymusicweb\utils\CleanupTask.java
+C:\Users\Bob\Desktop\WebMyMusicStorage\src\main\java\com\example\mymusicweb\utils\FileUtils.java

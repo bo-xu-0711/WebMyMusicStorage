@@ -43,26 +43,13 @@ public class MusicController {
 
     @GetMapping("/")
     public String index(Model model, Authentication authentication) {
-        System.out.println("=== INDEX METHOD CALLED ===");
-        System.out.println("Authentication object: " + authentication);
-        System.out.println("Is authenticated: " + (authentication != null ? authentication.isAuthenticated() : "null"));
-        
         if (authentication != null && authentication.isAuthenticated()) {
-            System.out.println("OAuth2 Login detected - processing user info");
             String userName = "User"; // Default fallback
             // Check if the principal is an OAuth2User
             Object principal = authentication.getPrincipal();
-            System.out.println("Principal type: " + principal.getClass().getName());
             
             if (principal instanceof org.springframework.security.oauth2.core.user.OAuth2User) {
                 OAuth2User oauth2User = (OAuth2User) principal;
-                
-                // Debug: Print all attributes to understand what Google returns
-                System.out.println("=== OAUTH2 LOGIN DEBUG START ===");
-                oauth2User.getAttributes().forEach((key, value) -> {
-                    System.out.println("OAuth2 Attribute - " + key + ": " + value + " (Type: " + (value != null ? value.getClass().getSimpleName() : "null") + ")");
-                });
-                System.out.println("=== OAUTH2 LOGIN DEBUG END ===");
                 
                 // Get email attribute which should contain the Google email
                 String emailAttr = oauth2User.getAttribute("email");
@@ -71,42 +58,28 @@ public class MusicController {
                 String familyNameAttr = oauth2User.getAttribute("family_name");
                 String subAttr = oauth2User.getAttribute("sub"); // This is usually the user ID
                 
-                System.out.println("OAuth2 Email: " + emailAttr);
-                System.out.println("OAuth2 Name: " + nameAttr);
-                System.out.println("OAuth2 Given Name: " + givenNameAttr);
-                System.out.println("OAuth2 Family Name: " + familyNameAttr);
-                System.out.println("OAuth2 Subject (ID): " + subAttr);
-                
                 // Priority order for username:
                 // 1. First priority: given name (first name)
                 if (givenNameAttr != null && !givenNameAttr.trim().isEmpty() && !isLikelyUserId(givenNameAttr)) {
                     userName = givenNameAttr;
-                    System.out.println("Setting username to given name (first priority): " + userName);
                 } else if (nameAttr != null && !nameAttr.trim().isEmpty() && !isLikelyUserId(nameAttr)) {
                     // 2. Second priority: full name
                     userName = nameAttr;
-                    System.out.println("Setting username to full name (second priority): " + userName);
                 } else if (emailAttr != null && emailAttr.contains("@")) {
                     // 3. Third priority: email prefix
                     userName = emailAttr.split("@")[0];
-                    System.out.println("Setting username to email prefix (third priority): " + userName);
                 } else {
                     // Last resort: use authentication name if it's not a numeric ID
                     userName = authentication.getName();
-                    System.out.println("Setting username to auth name: " + userName);
                     if (isLikelyUserId(userName)) {
                         userName = "User";
-                        System.out.println("Username was ID, setting to User");
                     }
                 }
-                System.out.println("Final username: " + userName);
             } else {
                 userName = authentication.getName();
-                System.out.println("Non-OAuth2 authentication (Principal type: " + principal.getClass().getName() + "), username: " + userName);
                 // Check if it's a numeric ID and handle accordingly
                 if (isLikelyUserId(userName)) {
                     userName = "User";
-                    System.out.println("Username was ID, setting to User");
                 }
             }
             model.addAttribute("name", userName);

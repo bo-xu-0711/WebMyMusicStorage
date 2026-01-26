@@ -163,6 +163,59 @@
             setTimeout(() => toast.remove(), 150);
         }, 3000);
     }
+    
+    // Confirm dialog function using Bootstrap modal
+    function showConfirmDialog(title, message) {
+        return new Promise((resolve) => {
+            // Create modal HTML
+            const modalHtml = `
+                <div class="modal fade" id="confirmModal" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">${title}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <p>${message}</p>
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="cancelBtn">Cancel</button>
+                                <button type="button" class="btn btn-danger" id="confirmBtn">Delete</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Add modal to body
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            
+            // Get modal element and create bootstrap modal
+            const modalElement = document.getElementById('confirmModal');
+            const modal = new bootstrap.Modal(modalElement);
+            
+            // Show modal
+            modal.show();
+            
+            // Handle confirm button click
+            document.getElementById('confirmBtn').onclick = () => {
+                modal.hide();
+                resolve(true);
+            };
+            
+            // Handle cancel button click and modal close
+            document.getElementById('cancelBtn').onclick = () => {
+                modal.hide();
+            };
+            
+            // Also resolve false when modal is hidden for any reason
+            modalElement.addEventListener('hidden.bs.modal', function () {
+                document.body.removeChild(modalElement);
+                resolve(false);
+            });
+        });
+    }
 
     async function loadSingers() {
         const singersList = document.getElementById('singers-list');
@@ -302,9 +355,18 @@
 
     // Helper function to escape HTML
     function escapeHtml(text) {
-        const div = document.createElement('div');
-        div.textContent = text;
-        return div.innerHTML;
+        if (typeof text !== 'string') {
+            return '';
+        }
+        const map = {
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;',
+            '/': '&#x2F;'
+        };
+        return text.replace(/[&<>'"/]/g, m => map[m]);
     }
     
     // Helper function to remove file extension
@@ -362,7 +424,8 @@
     }
 
     async function deleteSinger(id, name) {
-        if (!confirm(`Are you sure you want to delete singer "${name}"?`)) return;
+        const confirmed = await showConfirmDialog(`Are you sure you want to delete singer "${name}"?`, 'This action cannot be undone.');
+        if (!confirmed) return;
         
         try {
             const response = await fetch('/delete-singer', {
@@ -407,7 +470,8 @@
     }
 
     async function deletePlaylist(id, name) {
-        if (!confirm(`Are you sure you want to delete playlist "${name}"?`)) return;
+        const confirmed = await showConfirmDialog(`Are you sure you want to delete playlist "${name}"?`, 'This action cannot be undone and will remove all songs from this playlist.');
+        if (!confirmed) return;
         
         try {
             const response = await fetch('/delete-playlist', {
@@ -982,8 +1046,9 @@
     }
     
     async function deleteSong(songId, viewType, parentId) {
-        if (!confirm('Are you sure you want to delete this song?')) return;
-        
+        const confirmed = await showConfirmDialog('Are you sure you want to delete this song?', 'This action cannot be undone.');
+        if (!confirmed) return;
+            
         try {
             const response = await fetch('/delete-song', {
                 method: 'POST',
@@ -995,12 +1060,12 @@
                 })
             });
             const result = await response.json();
-            
+                
             if (result.success) {
                 showToast('Song deleted successfully!', 'success');
                 // Reload the current view to reflect changes
                 const displayName = document.getElementById('songs-header').textContent.replace('Singer: ', '').replace('Playlist: ', '');
-                            
+                    
                 if (viewType === 'singer') {
                     // For singers, use the display name instead of ID
                     loadSongs(displayName, viewType, displayName);

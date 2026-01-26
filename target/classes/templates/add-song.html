@@ -61,26 +61,38 @@
     const statusText = document.getElementById('status-text');
     const messageArea = document.getElementById('message-area');
     const songTitle = document.getElementById('songTitle');
-    const url = document.getElementById('url');
+    const urlInput = document.getElementById('url');  // 修复：改名避免冲突
     const fileName = document.getElementById('fileName');
     const author = document.getElementById('author');
 
-    /* ===== 状态管理 ===== */
+    /* ===== 从 URL 读取参数 ===== */
+    const urlParams = new URLSearchParams(location.search);
+
+    /* ===== 状态管理 - 优先使用 URL 参数 ===== */
     const AppState = {
-        currentType: sessionStorage.getItem('currentViewType') || null,
-        currentName: sessionStorage.getItem('currentViewName') || null,
+        currentType: urlParams.get('type') || sessionStorage.getItem('currentViewType') || null,
+        currentName: urlParams.get('name') || sessionStorage.getItem('currentViewName') || null,
         lastAuthor: sessionStorage.getItem('lastAddedAuthor') || null
     };
+
+    // 调试用 - 确认参数是否正确读取
+    console.log('URL params - type:', urlParams.get('type'), 'name:', urlParams.get('name'));
+    console.log('AppState:', AppState);
 
     /* ===== Back 按钮 ===== */
     function handleBack() {
         let type = AppState.currentType || 'singer';
-        let name = type === 'singer' ? AppState.lastAuthor || AppState.currentName || '' : AppState.currentName || '';
-        let url = '/';
-        if (type && name) url += `?type=${encodeURIComponent(type)}&name=${encodeURIComponent(name)}`;
-        
-        // 跳转到目标页面并在那里强制刷新以确保数据是最新的
-        location.href = url;
+        let name = (type === 'singer')
+            ? (AppState.lastAuthor || AppState.currentName || '')
+            : (AppState.currentName || '');
+
+        let targetUrl = '/';  // 修复：改名避免与 urlInput 冲突
+        if (type && name) {
+            targetUrl += `?type=${encodeURIComponent(type)}&name=${encodeURIComponent(name)}`;
+        }
+
+        console.log('Navigating back to:', targetUrl);
+        location.href = targetUrl;
     }
 
     document.getElementById('back-button').onclick = e => {
@@ -97,7 +109,7 @@
             const res = await fetch(`/search-youtube?query=${encodeURIComponent(title)}`);
             const data = await res.json();
             if (data.success) {
-                url.value = data.videoUrl;
+                urlInput.value = data.videoUrl;  // 修复：使用 urlInput
                 fileName.value = title;
                 messageArea.innerHTML = `<div class="alert alert-success">Found video: <a href="${data.videoUrl}" target="_blank">${data.videoUrl}</a></div>`;
             } else {
@@ -111,7 +123,6 @@
     /* ===== 下载处理 ===== */
     async function downloadSong(formElement) {
         const taskId = Math.random().toString(36).slice(2);
-        const urlParams = new URLSearchParams(location.search);
         const type = urlParams.get('type');
         const name = urlParams.get('name');
         const authorName = author.value || 'Unknown';
@@ -141,30 +152,27 @@
 
             if (!result.success) throw new Error(result.error);
 
-            const newSongId = result.songId; // 获取后端返回的歌曲ID
+            const newSongId = result.songId;
 
             // ===== Add to playlist if type=playlist and name exists =====
             if (type === 'playlist' && name && newSongId) {
-                // 获取播放列表列表
                 const playlistsRes = await fetch('/playlists');
                 const playlists = await playlistsRes.json();
-                
-                // 找到目标播放列表 - 直接比较名称
+
                 const targetPlaylist = playlists.find(p => p.name === name || p.name === name + '.txt');
 
                 if (targetPlaylist) {
                     const addRes = await fetch('/add-to-playlist', {
                         method: 'POST',
                         headers: {'Content-Type': 'application/x-www-form-urlencoded'},
-                        body: new URLSearchParams({ 
-                            playlistId: targetPlaylist.id, 
-                            songId: newSongId 
+                        body: new URLSearchParams({
+                            playlistId: targetPlaylist.id,
+                            songId: newSongId
                         })
                     });
                     const addResult = await addRes.json();
                     if (!addResult.success) {
                         console.error('Failed to add song to playlist:', addResult.error);
-                        // 即使添加到播放列表失败，也不应影响整体流程
                     } else {
                         console.log('Song added to playlist successfully');
                     }
@@ -183,12 +191,10 @@
         }
     }
 
-
     /* ===== 下载完成 ===== */
     async function completeDownload(authorName) {
         AppState.lastAuthor = authorName;
 
-        const urlParams = new URLSearchParams(location.search);
         const type = urlParams.get('type');
         const name = urlParams.get('name');
 
@@ -209,12 +215,10 @@
         statusText.textContent = 'Complete';
         messageArea.innerHTML = '<div class="alert alert-success">Song added successfully!</div>';
 
-        // 在返回之前等待一小段时间，确保Google Drive同步完成
         await new Promise(resolve => setTimeout(resolve, 1000));
-        
+
         setTimeout(resetForm, 1500);
     }
-
 
     /* ===== 重置表单 ===== */
     function resetForm() {

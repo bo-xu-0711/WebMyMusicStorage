@@ -95,8 +95,9 @@ public class GoogleDriveService {
     }
 
     private String getOrCreateFolder(Drive driveService, String parentId, String folderName) throws IOException {
+        String sanitizedFolderName = sanitizeQueryParameter(folderName);
         String query = String.format("name = '%s' and mimeType = 'application/vnd.google-apps.folder' and '%s' in parents and trashed = false",
-                folderName.replace("'", "\\'"), parentId);
+                sanitizedFolderName, parentId);
         
         com.google.api.services.drive.model.FileList result = driveService.files().list()
                 .setQ(query)
@@ -195,8 +196,14 @@ public class GoogleDriveService {
         String appRootId = getOrCreateFolder(driveService, "root", APP_ROOT_NAME);
         String songsRootId = getOrCreateFolder(driveService, appRootId, SONGS_FOLDER_NAME);
         
+        // Validate authorName to prevent injection attacks
+        if (authorName == null || authorName.trim().isEmpty()) {
+            return Collections.emptyList();
+        }
+        
+        String sanitizedAuthorName = sanitizeQueryParameter(authorName);
         String folderQuery = String.format("name = '%s' and mimeType = 'application/vnd.google-apps.folder' and '%s' in parents and trashed = false",
-                authorName.replace("'", "\\'"), songsRootId);
+                sanitizedAuthorName, songsRootId);
         List<File> authorFolders = driveService.files().list()
                 .setQ(folderQuery)
                 .setFields("files(id, name)")
@@ -205,20 +212,14 @@ public class GoogleDriveService {
         
         List<File> songs;
         if (authorFolders.isEmpty()) {
-            // If the author folder doesn't exist, create it
-            String authorFolderId = getOrCreateFolder(driveService, songsRootId, authorName);
-            folderQuery = String.format("'%s' in parents and trashed = false and mimeType != 'application/vnd.google-apps.folder'", authorFolderId);
-            songs = driveService.files().list()
-                    .setQ(folderQuery)
-                    .setFields("files(id, name)")
-                    .execute()
-                    .getFiles();
+            // If the author folder doesn't exist, return empty list
+            songs = Collections.emptyList();
         } else {
             String authorFolderId = authorFolders.get(0).getId();
-            folderQuery = String.format("'%s' in parents and trashed = false and mimeType != 'application/vnd.google-apps.folder'", authorFolderId);
+            String songQuery = String.format("'%s' in parents and trashed = false and mimeType != 'application/vnd.google-apps.folder'", authorFolderId);
             songs = driveService.files().list()
-                    .setQ(folderQuery)
-                    .setFields("files(id, name)")
+                    .setQ(songQuery)
+                    .setFields("files(id, name, size, modifiedTime)") // Added more fields for better info
                     .execute()
                     .getFiles();
         }
@@ -374,14 +375,28 @@ public class GoogleDriveService {
 
     public List<File> searchFolderByName(String folderName, Authentication authentication) throws IOException, GeneralSecurityException {
         Drive driveService = getDriveService(authentication);
-        String query = String.format("name = '%s' and mimeType = 'application/vnd.google-apps.folder' and trashed = false", folderName.replace("'", "\\'" ));
+        String sanitizedFolderName = sanitizeQueryParameter(folderName);
+        String query = String.format("name = '%s' and mimeType = 'application/vnd.google-apps.folder' and trashed = false", sanitizedFolderName);
         List<File> results = driveService.files().list()
                 .setQ(query)
                 .setFields("files(id, name, parents)")
                 .execute()
                 .getFiles();
-        
+            
         return results;
+    }
+    
+    /**
+     * Sanitize query parameters to prevent injection attacks in Google Drive API queries
+     * @param input The input string to sanitize
+     * @return Sanitized string safe for use in queries
+     */
+    private String sanitizeQueryParameter(String input) {
+        if (input == null) {
+            return "";
+        }
+        // Escape single quotes which are used to delimit strings in Google Drive API queries
+        return input.replace("'", "\\'");
     }
 
     public InputStream downloadSongAsStream(String fileId, Authentication authentication) throws IOException, GeneralSecurityException {
