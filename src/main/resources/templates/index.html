@@ -232,7 +232,7 @@
             
             singersList.innerHTML = authors.map(a => `
                 <div class="list-group-item d-flex justify-content-between align-items-center">
-                    <button class="btn btn-link text-start flex-grow-1" 
+                    <button class="btn btn-link text-start flex-grow-1"
                             onclick="loadSongs('${escapeHtml(a.name)}', 'singer', '${escapeHtml(a.name)}')"
                             data-id="${a.id}"
                             style="text-decoration: none; color: inherit;">
@@ -301,12 +301,19 @@
         // Show hint
         document.getElementById('songs-hint').style.display = 'block';
         
+        // Set active state immediately
         if (type === 'singer') {
             document.querySelectorAll('#singers-list .list-group-item').forEach(i => i.classList.remove('active'));
-            document.querySelector(`#singers-list [data-id="${id}"]`)?.closest('.list-group-item').classList.add('active');
+            const targetElement = document.querySelector(`#singers-list [data-id="${id}"]`);
+            if (targetElement) {
+                targetElement.closest('.list-group-item').classList.add('active');
+            }
         } else if (type === 'playlist') {
             document.querySelectorAll('#playlists-list .list-group-item').forEach(i => i.classList.remove('active'));
-            document.querySelector(`#playlists-list [data-id="${id}"]`)?.closest('.list-group-item').classList.add('active');
+            const targetElement = document.querySelector(`#playlists-list [data-id="${id}"]`);
+            if (targetElement) {
+                targetElement.closest('.list-group-item').classList.add('active');
+            }
         }
         
         document.getElementById('songs-header').textContent = type === 'singer' ? `Singer: ${displayName}` : `Playlist: ${displayName}`;
@@ -315,7 +322,10 @@
         songsList.innerHTML = '<div class="p-3 text-muted">Loading songs...</div>';
         
         try {
-            const response = await fetch(`/songs?id=${id}&type=${type}`);
+            // For singers, the backend expects the display name, not the ID
+            // For playlists, the backend expects the playlist ID
+            const apiId = type === 'singer' ? displayName : id;
+            const response = await fetch(`/songs?id=${apiId}&type=${type}`);
             const songs = await response.json();
             currentSongs = songs;
             
