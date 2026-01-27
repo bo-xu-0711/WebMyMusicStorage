@@ -91,6 +91,36 @@ body {
 }
 
 /* 按钮样式统一 */
+.btn {
+    border-radius: 25px !important;
+    font-weight: bold !important;
+    transition: all 0.3s ease !important;
+    border: none !important;
+}
+
+.btn-sm {
+    border-radius: 20px !important;
+    font-weight: bold !important;
+    padding: 5px 15px !important;
+    transition: all 0.3s ease !important;
+}
+
+/* 针对创建按钮的特别样式 */
+.column-header .btn {
+    background: linear-gradient(45deg, #ffb6c1, #ff69b4) !important;
+    color: white !important;
+    border: 2px solid #ff69b4 !important;
+    font-weight: bold !important;
+    box-shadow: 0 4px 8px rgba(255, 105, 180, 0.3) !important;
+    transition: all 0.3s ease !important;
+}
+
+.column-header .btn:hover {
+    background: linear-gradient(45deg, #ff69b4, #ff1493) !important;
+    transform: scale(1.1) !important;
+    box-shadow: 0 6px 12px rgba(255, 105, 180, 0.4) !important;
+}
+
 .btn-outline-success {
     border: 2px solid #ff69b4 !important;
     color: #ff69b4 !important;
@@ -133,8 +163,68 @@ body {
     transform: scale(1.1) !important;
 }
 
-/* 登录卡片 */
-.login-card {
+/* 统一普通按钮样式 */
+.btn-success {
+    background: linear-gradient(45deg, #98fb98, #32cd32) !important;
+    border: 2px solid #32cd32 !important;
+    color: white !important;
+    border-radius: 25px !important;
+    font-weight: bold !important;
+    transition: all 0.3s ease;
+}
+
+.btn-success:hover {
+    background: linear-gradient(45deg, #32cd32, #228b22) !important;
+    transform: scale(1.1) !important;
+    box-shadow: 0 4px 8px rgba(50, 205, 50, 0.3) !important;
+}
+
+.btn-primary {
+    background: linear-gradient(45deg, #87ceeb, #4682b4) !important;
+    border: 2px solid #4682b4 !important;
+    color: white !important;
+    border-radius: 25px !important;
+    font-weight: bold !important;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(45deg, #4682b4, #2f4f4f) !important;
+    transform: scale(1.1) !important;
+    box-shadow: 0 4px 8px rgba(70, 130, 180, 0.3) !important;
+}
+
+.btn-danger {
+    background: linear-gradient(45deg, #ffb6c1, #ff6b6b) !important;
+    border: 2px solid #ff6b6b !important;
+    color: white !important;
+    border-radius: 25px !important;
+    font-weight: bold !important;
+    transition: all 0.3s ease;
+}
+
+.btn-danger:hover {
+    background: linear-gradient(45deg, #ff6b6b, #ff4500) !important;
+    transform: scale(1.1) !important;
+    box-shadow: 0 4px 8px rgba(255, 107, 107, 0.3) !important;
+}
+
+.btn-secondary {
+    background: linear-gradient(45deg, #d3d3d3, #a9a9a9) !important;
+    border: 2px solid #a9a9a9 !important;
+    color: white !important;
+    border-radius: 25px !important;
+    font-weight: bold !important;
+    transition: all 0.3s ease;
+}
+
+.btn-secondary:hover {
+    background: linear-gradient(45deg, #a9a9a9, #808080) !important;
+    transform: scale(1.1) !important;
+    box-shadow: 0 4px 8px rgba(169, 169, 169, 0.3) !important;
+}
+
+/* 移除重复定义 */
     background: rgba(255, 240, 245, 0.9) !important;
     border: 3px solid #ff69b4 !important;
     border-radius: 25px !important;

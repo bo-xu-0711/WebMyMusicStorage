@@ -217,6 +217,92 @@
             });
         });
     }
+    
+    // Input dialog function for creating/rename
+    function showInputDialog(title, label, defaultValue = '', placeholder = '') {
+        return new Promise((resolve) => {
+            // Create modal HTML
+            const modalHtml = `
+                <div class="modal fade" id="inputModal" tabindex="-1">
+                    <div class="modal-dialog">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h5 class="modal-title">${title}</h5>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body">
+                                <label for="inputValue" class="form-label">${label}</label>
+                                <input type="text" class="form-control" id="inputValue" value="${defaultValue}" placeholder="${placeholder}" />
+                            </div>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal" id="cancelBtn">Cancel</button>
+                                <button type="button" class="btn btn-success" id="confirmBtn">OK</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Add modal to body
+            document.body.insertAdjacentHTML('beforeend', modalHtml);
+            
+            // Get modal element and create bootstrap modal
+            const modalElement = document.getElementById('inputModal');
+            const modal = new bootstrap.Modal(modalElement);
+            
+            // Show modal
+            modal.show();
+            
+            // Focus the input field
+            setTimeout(() => {
+                const inputField = document.getElementById('inputValue');
+                inputField.focus();
+                inputField.select(); // Select all text for easy replacement
+            }, 300);
+            
+            // Handle confirm button click
+            document.getElementById('confirmBtn').onclick = () => {
+                const inputValue = document.getElementById('inputValue').value.trim();
+                if (inputValue) {
+                    modal.hide();
+                    resolve(inputValue);
+                } else {
+                    // Show error message if input is empty
+                    document.getElementById('inputValue').classList.add('is-invalid');
+                    const errorDiv = document.createElement('div');
+                    errorDiv.className = 'invalid-feedback';
+                    errorDiv.textContent = 'This field is required';
+                    errorDiv.id = 'input-error';
+                    document.getElementById('inputValue').parentNode.appendChild(errorDiv);
+                }
+            };
+            
+            // Handle Enter key press in input field
+            document.getElementById('inputValue').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    document.getElementById('confirmBtn').click();
+                }
+            });
+            
+            // Handle cancel button click and modal close
+            document.getElementById('cancelBtn').onclick = () => {
+                modal.hide();
+                resolve(null);
+            };
+            
+            // Also resolve null when modal is hidden for any reason
+            modalElement.addEventListener('hidden.bs.modal', function () {
+                const existingError = document.getElementById('input-error');
+                if (existingError) existingError.remove();
+                const inputField = document.getElementById('inputValue');
+                if (inputField) {
+                    inputField.classList.remove('is-invalid');
+                }
+                document.body.removeChild(modalElement);
+                resolve(null);
+            });
+        });
+    }
 
     async function loadSingers() {
         const singersList = document.getElementById('singers-list');
@@ -389,8 +475,8 @@
     let currentSongs = [];
 
     async function showCreatePlaylistModal() {
-        const name = prompt('Enter playlist name:');
-        if (!name || name.trim() === '') return;
+        const name = await showInputDialog('Create Playlist', 'Enter playlist name:', '', 'e.g. My Favorites');
+        if (!name) return;
         
         try {
             const response = await fetch('/create-playlist', {
@@ -412,8 +498,8 @@
     }
 
     async function showCreateSingerModal() {
-        const name = prompt('Enter singer name:');
-        if (!name || name.trim() === '') return;
+        const name = await showInputDialog('Create Singer', 'Enter singer name:', '', 'e.g. Taylor Swift');
+        if (!name) return;
         
         try {
             const response = await fetch('/create-singer', {
@@ -458,8 +544,8 @@
     }
 
     async function renameSinger(id, oldName) {
-        const newName = prompt('Enter new name:', oldName);
-        if (!newName || newName.trim() === '' || newName === oldName) return;
+        const newName = await showInputDialog('Rename Singer', 'Enter new name:', oldName, '');
+        if (!newName || newName === oldName) return;
         
         try {
             const response = await fetch('/rename-singer', {
@@ -504,8 +590,8 @@
     }
 
     async function renamePlaylist(id, oldName) {
-        const newName = prompt('Enter new name:', oldName);
-        if (!newName || newName.trim() === '' || newName === oldName) return;
+        const newName = await showInputDialog('Rename Playlist', 'Enter new name:', oldName, '');
+        if (!newName || newName === oldName) return;
         
         try {
             const response = await fetch('/rename-playlist', {
