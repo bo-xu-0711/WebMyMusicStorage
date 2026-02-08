@@ -1102,12 +1102,207 @@
     function openAddSong() {
         storeCurrentState();
         
-        // Navigate to add-song page with current view type and name in URL
+        // Open add-song page in a modal dialog to keep music playing
         if (viewType && viewName) {
-            window.location.href = `/add-song?type=${encodeURIComponent(viewType)}&name=${encodeURIComponent(viewName)}`;
+            const url = `/add-song?type=${encodeURIComponent(viewType)}&name=${encodeURIComponent(viewName)}`;
+            openAddSongModal(url);
         } else {
-            window.location.href = '/add-song';
+            openAddSongModal('/add-song');
         }
+    }
+    
+    // Function to open add-song in a modal dialog
+    function openAddSongModal(url) {
+        // Create modal HTML with dynamic content loading
+        const modalHtml = `
+            <div class="modal fade" id="addSongModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog modal-xl">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">🚀 Add New Song</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body" id="addSongModalBody">
+                            <div class="text-center p-5">
+                                <div class="spinner-border" role="status">
+                                    <span class="visually-hidden">Loading...</span>
+                                </div>
+                                <p class="mt-3">Loading add song form...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // Add modal to body
+        document.body.insertAdjacentHTML('beforeend', modalHtml);
+        
+        // Get modal element and create bootstrap modal
+        const modalElement = document.getElementById('addSongModal');
+        const modal = new bootstrap.Modal(modalElement);
+        
+        // Load content via fetch
+        fetch(url)
+            .then(response => response.text())
+            .then(html => {
+                // Extract the content from the response (remove html, head, body tags)
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(html, 'text/html');
+                const content = doc.querySelector('.container') || doc.body;
+                
+                if (content) {
+                    document.getElementById('addSongModalBody').innerHTML = content.innerHTML;
+                    
+                    // Add back button functionality for modal
+                    const backButton = document.getElementById('addSongModalBody').querySelector('#back-button');
+                    if (backButton) {
+                        backButton.textContent = 'Cancel';
+                        backButton.onclick = function(e) {
+                            e.preventDefault();
+                            modal.hide();
+                        };
+                    }
+                    
+                    // Restore YouTube search functionality
+                    const searchButton = document.getElementById('addSongModalBody').querySelector('button[onclick="searchYouTube()"]');
+                    if (searchButton) {
+                        searchButton.onclick = async function() {
+                            const songTitleInput = document.getElementById('addSongModalBody').querySelector('#songTitle');
+                            const title = songTitleInput.value.trim();
+                            if (!title) {
+                                const messageArea = document.getElementById('addSongModalBody').querySelector('#message-area');
+                                if (messageArea) {
+                                    messageArea.innerHTML = '<div class="alert alert-warning">Please enter a song title</div>';
+                                }
+                                return;
+                            }
+                            
+                            const messageArea = document.getElementById('addSongModalBody').querySelector('#message-area');
+                            const urlInput = document.getElementById('addSongModalBody').querySelector('#url');
+                            const fileNameInput = document.getElementById('addSongModalBody').querySelector('#fileName');
+                            
+                            try {
+                                const res = await fetch(`/search-youtube?query=${encodeURIComponent(title)}`);
+                                const data = await res.json();
+                                if (data.success) {
+                                    urlInput.value = data.videoUrl;
+                                    fileNameInput.value = title;
+                                    if (messageArea) {
+                                        messageArea.innerHTML = `<div class="alert alert-success">Found video: <a href="${data.videoUrl}" target="_blank">${data.videoUrl}</a></div>`;
+                                    }
+                                } else {
+                                    if (messageArea) {
+                                        messageArea.innerHTML = `<div class="alert alert-danger">${data.error}</div>`;
+                                    }
+                                }
+                            } catch (err) {
+                                if (messageArea) {
+                                    messageArea.innerHTML = `<div class="alert alert-danger">Error searching YouTube: ${err.message}</div>`;
+                                }
+                            }
+                        };
+                    }
+                    
+                    // Handle form submission in modal
+                    const form = document.getElementById('addSongModalBody').querySelector('#download-form');
+                    if (form) {
+                        form.onsubmit = async function(e) {
+                            e.preventDefault();
+                            
+                            // Disable form during submission
+                            const submitBtn = form.querySelector('button[type="submit"]');
+                            const originalText = submitBtn.textContent;
+                            submitBtn.disabled = true;
+                            submitBtn.textContent = 'Downloading...';
+                            
+                            try {
+                                const formData = new FormData(form);
+                                const taskId = Math.random().toString(36).slice(2);
+                                formData.append('taskId', taskId);
+                                
+                                // Show progress
+                                const progressContainer = document.getElementById('addSongModalBody').querySelector('#progress-container');
+                                const progressBar = document.getElementById('addSongModalBody').querySelector('#progress-bar');
+                                const statusText = document.getElementById('addSongModalBody').querySelector('#status-text');
+                                const messageArea = document.getElementById('addSongModalBody').querySelector('#message-area');
+                                
+                                if (progressContainer) progressContainer.style.display = 'block';
+                                if (messageArea) messageArea.innerHTML = '';
+                                
+                                // Poll for progress
+                                const poll = setInterval(async () => {
+                                    try {
+                                        const res = await fetch(`/progress?taskId=${taskId}`);
+                                        const d = await res.json();
+                                        if (d.progress >= 0 && progressBar && statusText) {
+                                            progressBar.style.width = `${d.progress}%`;
+                                            statusText.textContent = d.progress < 100 ? `Downloading... ${d.progress.toFixed(1)}%` : 'Uploading...';
+                                        }
+                                    } catch {}
+                                }, 1000);
+                                
+                                const response = await fetch('/download', {
+                                    method: 'POST',
+                                    body: formData
+                                });
+                                
+                                clearInterval(poll);
+                                
+                                const result = await response.json();
+                                
+                                if (result.success) {
+                                    // Show success message
+                                    if (messageArea) {
+                                        messageArea.innerHTML = '<div class="alert alert-success">Song downloaded successfully!</div>';
+                                    }
+                                    if (progressBar) {
+                                        progressBar.style.width = '100%';
+                                        progressBar.className = 'progress-bar bg-success';
+                                    }
+                                    if (statusText) {
+                                        statusText.textContent = 'Complete';
+                                    }
+                                    
+                                    // Auto-close modal after success
+                                    setTimeout(() => {
+                                        modal.hide();
+                                        // Reload the current view to show the new song
+                                        if (viewType && viewName) {
+                                            loadSongs(viewName, viewType, viewName);
+                                        }
+                                    }, 2000);
+                                } else {
+                                    if (messageArea) {
+                                        messageArea.innerHTML = `<div class="alert alert-danger">Error: ${result.error}</div>`;
+                                    }
+                                    if (progressContainer) progressContainer.style.display = 'none';
+                                    submitBtn.disabled = false;
+                                    submitBtn.textContent = originalText;
+                                }
+                            } catch (error) {
+                                if (messageArea) {
+                                    messageArea.innerHTML = `<div class="alert alert-danger">Error: ${error.message}</div>`;
+                                }
+                                submitBtn.disabled = false;
+                                submitBtn.textContent = originalText;
+                            }
+                        };
+                    }
+                }
+            })
+            .catch(error => {
+                document.getElementById('addSongModalBody').innerHTML = 
+                    `<div class="alert alert-danger">Error loading form: ${error.message}</div>`;
+            });
+        
+        // Show modal
+        modal.show();
+        
+        // Remove modal from DOM when closed
+        modalElement.addEventListener('hidden.bs.modal', function () {
+            document.body.removeChild(modalElement);
+        });
     }
     
     // Function to add a song to a playlist programmatically (without confirmation)
